@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 8 Vocabulary Interactive Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .glass { background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px); }
+        .vocabulary-word { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; color: #4338ca; font-weight: 600; }
+        .btn-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-indigo-600 to-blue-700 text-white py-8 shadow-xl mb-10">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl font-extrabold tracking-tight">Vocabulary Mastery Quiz</h1>
+            <p class="text-indigo-100 mt-2 text-lg">Units 1 - 10 Assessment</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 max-w-4xl">
+        
+        <!-- Registration Screen -->
+        <div id="setup-screen" class="glass p-10 rounded-3xl shadow-2xl border border-gray-100 max-w-md mx-auto">
+            <div class="text-center mb-8">
+                <div class="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-graduate text-indigo-600 text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Student Entry</h2>
+                <p class="text-gray-500 text-sm">Please identify yourself to begin</p>
+            </div>
+            
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600 mb-1">Full Name</label>
+                    <input type="text" id="student-name" class="w-full px-4 py-3 border-2 border-gray-100 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all" placeholder="e.g. Abebe Balcha">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600 mb-1">ID Number</label>
+                    <input type="text" id="student-id" class="w-full px-4 py-3 border-2 border-gray-100 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all" placeholder="e.g. UGR/001/24">
+                </div>
+                <button onclick="startQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-xl font-bold text-lg shadow-lg btn-hover transition-all">
+                    Start Assessment <i class="fas fa-arrow-right ml-2 text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="hidden glass p-6 md:p-10 rounded-3xl shadow-2xl border border-gray-100">
+            <!-- Progress Header -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                <div class="flex items-center space-x-3">
+                    <div class="text-indigo-600 bg-indigo-50 px-4 py-2 rounded-full font-bold text-sm" id="progress-tag">
+                        Question 1/70
+                    </div>
+                </div>
+                <div class="flex space-x-4">
+                    <div class="bg-green-50 text-green-700 px-4 py-2 rounded-full font-bold text-sm">
+                        Score: <span id="score-val">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-100 rounded-full h-3 mb-10 overflow-hidden">
+                <div id="progress-bar" class="bg-indigo-500 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Question Box -->
+            <div id="question-box" class="space-y-8">
+                <h3 id="question-text" class="text-2xl font-semibold text-gray-800 leading-snug min-h-[80px]"></h3>
+                
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options -->
+                </div>
+
+                <!-- Explanation Section -->
+                <div id="explanation-box" class="hidden p-6 rounded-2xl border-2 transition-all">
+                    <div class="flex items-start space-x-4">
+                        <div id="expl-icon" class="mt-1"></div>
+                        <div class="flex-1">
+                            <h4 id="expl-title" class="font-bold text-lg mb-2"></h4>
+                            <p id="expl-en" class="text-gray-700 mb-2 leading-relaxed"></p>
+                            <p id="expl-am" class="text-indigo-900 font-medium italic leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="flex items-center justify-between mt-12 pt-8 border-t border-gray-100">
+                <button id="prev-btn" onclick="prevQuestion()" class="flex items-center px-6 py-3 text-gray-500 font-bold hover:text-indigo-600 transition-colors disabled:opacity-0">
+                    <i class="fas fa-chevron-left mr-2"></i> Back
+                </button>
+                <button id="next-btn" onclick="nextQuestion()" class="flex items-center px-8 py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-md hover:bg-indigo-700 transition-all">
+                    Jump Next <i class="fas fa-chevron-right ml-2"></i>
+                </button>
+                <button id="submit-btn" onclick="finishQuiz()" class="hidden flex items-center px-10 py-3 bg-green-600 text-white rounded-xl font-bold shadow-md hover:bg-green-700 transition-all">
+                    Finish & Submit <i class="fas fa-flag-checkered ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Dashboard -->
+        <div id="results-screen" class="hidden glass p-10 rounded-3xl shadow-2xl border border-gray-100 text-center max-w-2xl mx-auto">
+            <div class="mb-6">
+                <div class="w-24 h-24 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                    <i class="fas fa-trophy text-4xl"></i>
+                </div>
+                <h2 class="text-3xl font-black text-gray-800 mb-2">Assessment Complete!</h2>
+                <p id="res-student-info" class="text-gray-500 font-medium"></p>
+            </div>
+
+            <div class="flex justify-center space-x-4 mb-10">
+                <div class="bg-indigo-50 px-8 py-6 rounded-3xl border border-indigo-100">
+                    <p class="text-indigo-400 text-xs font-bold uppercase tracking-widest mb-1">Score</p>
+                    <p id="final-score-val" class="text-4xl font-black text-indigo-700"></p>
+                </div>
+                <div class="bg-blue-50 px-8 py-6 rounded-3xl border border-blue-100">
+                    <p class="text-blue-400 text-xs font-bold uppercase tracking-widest mb-1">Percentage</p>
+                    <p id="percentage-val" class="text-4xl font-black text-blue-700"></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+                <button onclick="sendEmail()" class="flex items-center justify-center w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-lg">
+                    <i class="fas fa-paper-plane mr-3"></i> Send Result to Teacher
+                </button>
+                <div class="flex gap-4">
+                    <button onclick="location.reload()" class="flex-1 bg-gray-100 text-gray-600 py-4 rounded-2xl font-bold hover:bg-gray-200 transition-all">
+                        Retake
+                    </button>
+                    <button onclick="toggleTeacherView()" class="flex-1 bg-gray-800 text-white py-4 rounded-2xl font-bold hover:bg-black transition-all">
+                        Class Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Table -->
+        <div id="teacher-view" class="hidden glass p-10 rounded-3xl shadow-2xl border border-gray-100 mt-10">
+            <div class="flex items-center justify-between mb-8">
+                <h3 class="text-2xl font-bold text-gray-800">Teacher's Summary</h3>
+                <button onclick="toggleTeacherView()" class="text-gray-400 hover:text-red-500 transition-colors"><i class="fas fa-times-circle text-2xl"></i></button>
+            </div>
+            <div class="overflow-hidden rounded-2xl border border-gray-100">
+                <table class="w-full">
+                    <thead class="bg-gray-50 border-b border-gray-100">
+                        <tr>
+                            <th class="py-4 px-6 text-left text-xs font-bold text-gray-500 uppercase">Student</th>
+                            <th class="py-4 px-6 text-left text-xs font-bold text-gray-500 uppercase">ID</th>
+                            <th class="py-4 px-6 text-center text-xs font-bold text-gray-500 uppercase">Score</th>
+                            <th class="py-4 px-6 text-right text-xs font-bold text-gray-500 uppercase">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-rows" class="divide-y divide-gray-50 bg-white">
+                        <!-- Rows injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const rawQuizData = [
+            // Unit 1
+            { q: "The <span class='vocabulary-word'>average national income</span> is calculated by dividing the total money a country earns by its population.", a: "mean earnings", options: ["total debt", "mean earnings", "highest salary", "tax rate"], en: "Average income refers to the mean or middle value of earnings per person.", am: "አማካይ ብሔራዊ ገቢ ማለት የአንድ አገር ጠቅላላ ገቢ ለህዝብ ብዛት ሲካፈል የሚገኝ አማካይ ገቢ ነው።" },
+            { q: "Agriculture <span class='vocabulary-word'>contributes</span> 80% to the labor force, meaning it provides a large portion of jobs.", a: "gives/adds to", options: ["takes away", "ignores", "gives/adds to", "sells"], en: "To contribute means to help in bringing about a result or providing a part of something.", am: "አስተዋፅኦ ማድረግ ማለት ለአንድ ነገር መሳካት ድጋፍ ወይም ድርሻ መስጠት ማለት ነው።" },
+            { q: "Manufacturing involves making products like food and beverages in large <span class='vocabulary-word'>factories</span>.", a: "industrial production", options: ["farming", "industrial production", "fishing", "mining"], en: "Manufacturing is the processing of raw materials into finished goods.", am: "ማኑፋክቸሪንግ ማለት ጥሬ ዕቃዎችን ወደ ተጠናቀቁ ምርቶች የመለወጥ የኢንዱስትሪ ሂደት ነው።" },
+            { q: "Workers in mining go deep underground to <span class='vocabulary-word'>extract</span> valuable minerals like gold.", a: "extracting minerals", options: ["planting", "sailing", "extracting minerals", "teaching"], en: "To extract means to remove or take out, especially by effort or force.", am: "ማውጣት (ኤክስትራክት) ማለት አንድን ነገር ፈልፍሎ ወይም ቆፍሮ ማስወጣት ማለት ነው።" },
+            { q: "<span class='vocabulary-word'>Fishing</span> is practiced in freshwater lakes to provide food for the community.", a: "catching fish", options: ["catching fish", "growing corn", "cutting trees", "building roads"], en: "Fishing is the activity of catching fish, either for food or sport.", am: "አሳ ማጥመድ ማለት ለምግብነት ወይም ለንግድ ከውሃ ውስጥ አሳ የመያዝ ተግባር ነው።" },
+            { q: "Planting <span class='vocabulary-word'>seedlings</span> in the rainy season ensures the crops will grow well.", a: "putting seeds in soil", options: ["harvesting", "putting seeds in soil", "watering", "selling"], en: "Planting is the process of setting seeds or plants in the ground for growth.", am: "መትከል ማለት ዘሮችን ወይም ችግኞችን አፈር ውስጥ የማስቀመጥ ተግባር ነው።" },
+            { q: "Most rural people depend on <span class='vocabulary-word'>agriculture</span>, which includes both farming and raising animals.", a: "farming/husbandry", options: ["technology", "farming/husbandry", "tourism", "mining"], en: "Agriculture is the science or practice of farming, including cultivation of the soil.", am: "ግብርና ሰብል ማምረትን እና የእንስሳት እርባታን ያጠቃልላል።" },
+            { q: "<span class='vocabulary-word'>Forestry</span> products, such as logs, are used for construction and making furniture.", a: "forest management", options: ["sea life", "city planning", "forest management", "space travel"], en: "Forestry is the management and planting of forests.", am: "የደን ልማት ማለት ደኖችን የመንከባከብና የማልማት ሳይንሳዊ ዘዴ ነው።" },
+            { q: "<span class='vocabulary-word'>Tourism</span> brings many visitors to the village to see the beautiful landscape.", a: "travel for pleasure", options: ["local trade", "travel for pleasure", "heavy industry", "farming"], en: "Tourism is the commercial organization of holidays and visits to places of interest.", am: "ቱሪዝም ማለት ለደስታ ወይም ለጉብኝት የሚደረግ የጉዞ ስራ ነው።" },
+            { q: "Improved <span class='vocabulary-word'>telecommunication</span> allows farmers to use phones to check crop prices.", a: "distance communication", options: ["transport", "distance communication", "electricity", "manual labor"], en: "Telecommunication is communication over a distance by cable, telegraph, telephone, or broadcasting.", am: "ቴሌኮሙኒኬሽን ማለት በረጅም ርቀት መረጃን የመለዋወጫ ዘዴ ነው።" },
+
+            // Unit 2
+            { q: "<span class='vocabulary-word'>Contemporary</span> calendars are used in the modern world, unlike very old systems.", a: "modern/present", options: ["ancient", "modern/present", "future", "broken"], en: "Contemporary means living or occurring at the same time or in the present.", am: "ወቅታዊ ወይም ዘመናዊ ማለት አሁን ካለንበት ጊዜ ጋር የሚገናኝ ነው።" },
+            { q: "The <span class='vocabulary-word'>Gregorian</span> calendar is used by most of the world to track dates.", a: "international standard", options: ["local", "lunar-only", "international standard", "traditional"], en: "The Gregorian calendar is the international standard for civil use.", am: "የግሪጎሪያን ካላንደር በአለም አቀፍ ደረጃ በብዛት ጥቅም ላይ የሚውል የዘመን አቆጣጠር ነው።" },
+            { q: "The ceremony <span class='vocabulary-word'>commenced</span> at 8:00 AM; it was the start of the New Year.", a: "began", options: ["finished", "stopped", "began", "delayed"], en: "To commence means to begin or start an event or process.", am: "መጀመር (ኮሜንስ) ማለት አንድን ተግባር ወይም ስነስርዓት ማስጀመር ነው።" },
+            { q: "In the <span class='vocabulary-word'>present day</span>, we use digital apps to check our schedules.", a: "current time", options: ["past", "current time", "last year", "next century"], en: "Present day refers to the period of time now occurring.", am: "በአሁኑ ጊዜ ማለት አሁን ያለንበትን ወቅት የሚያመለክት ነው።" },
+            { q: "A <span class='vocabulary-word'>lunar</span> calendar is based on the phases and cycles of the moon.", a: "moon-based", options: ["sun", "moon-based", "star", "water"], en: "Lunar relates to the moon and its phases.", am: "የጨረቃ (ሉናር) አቆጣጠር በጨረቃ ኡደት ላይ የተመሰረተ ነው።" },
+            { q: "The <span class='vocabulary-word'>solar</span> year tracks the Earth's orbit around the sun.", a: "sun-based", options: ["moon", "star", "sun-based", "cloud"], en: "Solar relates to or is determined by the sun.", am: "የፀሐይ ዓመት (ሶላር) መሬት በፀሐይ ዙሪያ የምታደርገውን ኡደት ይከተላል።" },
+            { q: "A <span class='vocabulary-word'>century</span> is a long time, consisting of exactly one hundred years.", a: "100 years", options: ["10 years", "50 years", "100 years", "1000 years"], en: "A century is a period of one hundred years.", am: "ክፍለ ዘመን ማለት አንድ መቶ ዓመታት ማለት ነው።" },
+            { q: "Many changes happened in the last <span class='vocabulary-word'>decade</span>, or ten-year period.", a: "10 years", options: ["10 years", "5 years", "100 years", "1 year"], en: "A decade is a period of ten years.", am: "አስርተ ዓመት ማለት አስር ዓመታት ማለት ነው።" },
+            { q: "It has been a <span class='vocabulary-word'>millennium</span>, or one thousand years, since the old city was built.", a: "1000 years", options: ["100 years", "10 years", "1000 years", "500 years"], en: "A millennium is a period of a thousand years.", am: "ሺህ ዓመት (ሚሊኒየም) ማለት አንድ ሺህ ዓመታት ማለት ነው።" },
+            { q: "<span class='vocabulary-word'>Traditional</span> holidays follow old customs passed down through generations.", a: "customary/old", options: ["new", "high-tech", "customary/old", "foreign"], en: "Traditional means existing in or as part of a long-established custom.", am: "ባህላዊ ማለት ከጥንት ጀምሮ ሲወርድ የመጣ ልማድ ወይም እምነት ነው።" },
+
+            // Unit 3
+            { q: "Safety is often <span class='vocabulary-word'>neglected</span> when drivers go too fast, leading to many accidents.", a: "ignored", options: ["cared for", "ignored", "improved", "watched"], en: "To neglect means to fail to care for properly or ignore responsibilities.", am: "ቸልተኝነት ማለት ተገቢውን ጥንቃቄ አለማድረግ ወይም ችላ ማለት ነው።" },
+            { q: "The <span class='vocabulary-word'>rate</span> of accidents has increased, showing a higher frequency of crashes.", a: "percentage/frequency", options: ["speed", "price", "percentage/frequency", "color"], en: "Rate is a measure, quantity, or frequency typically measured against another quantity.", am: "የአደጋ መጠን (ሬት) ማለት አደጋው የሚከሰትበት ድግግሞሽ ወይም መቶኛ ነው።" },
+            { q: "<span class='vocabulary-word'>Pedestrians</span> should always use the sidewalk to stay safe from cars.", a: "people walking", options: ["drivers", "people walking", "pilots", "cyclists"], en: "Pedestrians are people who are walking in a street or on a road.", am: "እግረኞች ማለት በመንገድ ላይ በእግራቸው የሚጓዙ ሰዎች ናቸው።" },
+            { q: "Human error <span class='vocabulary-word'>accounts for</span> most accidents, meaning it is the main cause.", a: "explains/is responsible for", options: ["prevents", "explains/is responsible for", "ignores", "fixes"], en: "To account for means to be the reason why something happens.", am: "ምክንያት መሆን (አካውንት ፎር) ማለት ለአንድ ነገር መከሰት ተጠያቂ መሆን ነው።" },
+            { q: "The <span class='vocabulary-word'>active population</span> consists of people who are old enough to work and drive.", a: "working-age people", options: ["children", "retired people", "working-age people", "sick people"], en: "Active population refers to people of working age who are employed or seeking work.", am: "አምራች ህይል ማለት ለመስራት እድሜያቸው የደረሰ የህብረተሰብ ክፍል ነው።" },
+            { q: "Strict <span class='vocabulary-word'>enforcement</span> of laws ensures that everyone follows the traffic rules.", a: "carrying out/applying", options: ["breaking", "carrying out/applying", "ignoring", "writing"], en: "Enforcement is the act of compelling observance of or compliance with a law.", am: "ህግን ማስከበር ማለት ህጎች በተግባር ላይ እንዲውሉ ማድረግ ነው።" },
+            { q: "Traffic <span class='vocabulary-word'>regulations</span> are the rules that tell us when to stop and go.", a: "official rules", options: ["suggestions", "official rules", "stories", "songs"], en: "Regulations are official rules or directives made and maintained by an authority.", am: "የትራፊክ ደንቦች (ሬጉሌሽንስ) ትራፊክን ለመምራት የወጡ ህጎች ናቸው።" },
+            { q: "Drivers face fines for <span class='vocabulary-word'>violations</span>, such as breaking the speed limit.", a: "rule-breaking", options: ["following rules", "rule-breaking", "helping", "driving"], en: "A violation is an act that disregards or goes against a law or rule.", am: "ጥሰት (ቫዮሌሽን) ማለት ህግን ወይም ደንብን መጣስ ማለት ነው።" },
+            { q: "A <span class='vocabulary-word'>nominal</span> fee is a very small amount of money paid for a permit.", a: "small/insignificant", options: ["huge", "small/insignificant", "expensive", "monthly"], en: "Nominal means existing in name only or very small far below real value.", am: "አነስተኛ ክፍያ (ኖሚናል) ማለት በጣም ጥቂት የሆነ የገንዘብ መጠን ነው።" },
+            { q: "Road <span class='vocabulary-word'>safety</span> programs teach children how to cross the street without getting hurt.", a: "protection from harm", options: ["danger", "speed", "protection from harm", "racing"], en: "Safety is the state of being safe from harm or danger.", am: "ደህንነት ማለት ከአደጋ ወይም ከጉዳት የመጠበቅ ሁኔታ ነው።" },
+
+            // Unit 4
+            { q: "The forest is <span class='vocabulary-word'>lush</span> with many green plants and thick trees.", a: "thick/growing", options: ["dry", "empty", "thick/growing", "brown"], en: "Lush means growing luxuriantly or having healthy green growth.", am: "ለምለም ማለት በደንብ የለሙ አረንጓዴ ተክሎች ያሉበት ቦታ ነው።" },
+            { q: "The view from the mountain was <span class='vocabulary-word'>stunning</span>; it was truly beautiful.", a: "amazing/beautiful", options: ["ugly", "boring", "amazing/beautiful", "dark"], en: "Stunning means extremely impressive, attractive, or beautiful.", am: "አስደናቂ (ስታኒንግ) ማለት በጣም የሚያምር ወይም የሚመስጥ ማለት ነው።" },
+            { q: "The Walia Ibex is <span class='vocabulary-word'>endangered</span>, meaning it might disappear forever if not protected.", a: "at risk of dying out", options: ["safe", "common", "at risk of dying out", "healthy"], en: "Endangered refers to a species at serious risk of extinction.", am: "ለመጥፋት የተቃረበ (ኢንዳንጀርድ) ማለት ካልተጠበቀ ሊጠፋ የሚችል ዝርያ ነው።" },
+            { q: "Scientists fear the <span class='vocabulary-word'>extinction</span> of the species, which means no more will exist.", a: "total disappearance", options: ["growth", "total disappearance", "birth", "movement"], en: "Extinction is the state or process of a species being or becoming extinct.", am: "መጥፋት (ኤክስቲንክሽን) ማለት የአንድ ዝርያ ከምድር ገፅ ሙሉ በሙሉ መወገድ ነው።" },
+            { q: "Illegal <span class='vocabulary-word'>hunting</span> of wild animals for their skin must be stopped.", a: "killing for sport/food", options: ["feeding", "watching", "killing for sport/food", "painting"], en: "Hunting is the activity of chasing and killing wild animals for food or sport.", am: "አደን ማለት የዱር እንስሳትን ለምግብ ወይም ለንግድ መግደል ነው።" },
+            { q: "A polar bear's <span class='vocabulary-word'>habitat</span> is the cold ice, which is the place where it lives.", a: "natural home", options: ["food", "natural home", "family", "color"], en: "A habitat is the natural home or environment of an animal, plant, or organism.", am: "መኖሪያ አካባቢ (ሀቢታት) አንድ ህይወት ያለው ነገር በተፈጥሮ የሚኖርበት ቦታ ነው።" },
+            { q: "Land <span class='vocabulary-word'>degradation</span> makes it hard for plants to grow in the ruined soil.", a: "worsening/damage", options: ["improvement", "cooling", "worsening/damage", "watering"], en: "Degradation is the process of something being damaged or made worse.", am: "የመሬት መጎሳቆል ማለት መሬቱ ምርታማነቱን እንዲያጣ የሚያደርግ ጉዳት ነው።" },
+            { q: "The Red Fox is <span class='vocabulary-word'>endemic</span> to Ethiopia, meaning it is found nowhere else.", a: "native only to one area", options: ["native only to one area", "foreign", "extinct", "dangerous"], en: "Endemic refers to a species regularly found and unique to a specific area.", am: "በአንድ ቦታ ብቻ የሚገኝ (ኢንደሚክ) ማለት በአንድ የተወሰነ ሀገር ብቻ የሚኖር ዝርያ ነው።" },
+            { q: "<span class='vocabulary-word'>Poaching</span> is the illegal act of killing protected animals in national parks.", a: "illegal hunting", options: ["farming", "illegal hunting", "hiking", "swimming"], en: "Poaching is the illegal hunting or capturing of wild animals.", am: "ህገ-ወጥ አደን (ፖቺንግ) ማለት ከተፈቀደው ውጭ የዱር እንስሳትን መግደል ነው።" },
+            { q: "Access to the park is <span class='vocabulary-word'>restricted</span>; only authorized people can enter.", a: "limited/controlled", options: ["open", "free", "limited/controlled", "wide"], en: "Restricted means limited in extent, number, or scope.", am: "የተገደበ (ሪስትሪክትድ) ማለት በቁጥጥር ስር ያለ ወይም ለሁሉም ክፍት ያልሆነ ነው።" },
+
+            // Unit 5
+            { q: "Animal <span class='vocabulary-word'>husbandry</span> involves the careful breeding and caring of farm animals.", a: "raising livestock", options: ["hunting", "raising livestock", "fishing", "mining"], en: "Husbandry is the care, cultivation, and breeding of crops and animals.", am: "የእንስሳት እርባታ (ሀዝባንድሪ) የቤት እንስሳትን የመንከባከብና የማራባት ስራ ነው።" },
+            { q: "Farmers <span class='vocabulary-word'>produce</span> milk and meat to sell at the local market.", a: "make/provide", options: ["buy", "eat", "make/provide", "lose"], en: "To produce means to create or manufacture from components or raw materials.", am: "ማምረት ማለት አንድን ነገር አዘጋጅቶ ለገበያ ማቅረብ ነው።" },
+            { q: "<span class='vocabulary-word'>Dairy</span> products like cheese and butter are made from fresh milk.", a: "milk-based", options: ["meat", "milk-based", "grain", "vegetable"], en: "Dairy refers to food products containing or made from milk.", am: "የወተት ውጤቶች (ዴይሪ) ከወተት የሚዘጋጁ ምግቦች ናቸው።" },
+            { q: "The cattle eat <span class='vocabulary-word'>hay</span>, which is dried grass stored for the winter.", a: "dried grass", options: ["fresh fruit", "dried grass", "water", "meat"], en: "Hay is grass that has been mown and dried for use as fodder.", am: "ድርቆሽ (ሄይ) ማለት ለእንስሳት ምግብነት የሚዘጋጅ የደረቀ ሳር ነው።" },
+            { q: "<span class='vocabulary-word'>Hens</span> are kept on the farm because they lay eggs every morning.", a: "female chickens", options: ["male birds", "female chickens", "cows", "goats"], en: "A hen is a female bird, especially of a domestic fowl.", am: "ሴት ዶሮ (ሄን) እንቁላል የምትጥል የቤት ወፍ ነች።" },
+            { q: "The <span class='vocabulary-word'>rooster</span> wakes everyone up with its loud crow at dawn.", a: "male chicken", options: ["hen", "male chicken", "pig", "sheep"], en: "A rooster is an adult male domestic chicken.", am: "አውራ ዶሮ (ሩስተር) ወንድ የሆነና በማለዳ የሚጮህ ዶሮ ነው።" },
+            { q: "During sheep-<span class='vocabulary-word'>shearing</span>, farmers cut the wool off the sheep to make clothes.", a: "cutting wool", options: ["feeding", "cutting wool", "washing", "milking"], en: "Shearing is the process of cutting off the fleece of a sheep.", am: "የበግ ጠጉር መቁረጥ (ሺየሪንግ) ለጨርቃ ጨርቅ ስራ ጠጉሩን የማስወገድ ሂደት ነው።" },
+            { q: "The cows are out in the <span class='vocabulary-word'>pasture</span>, eating grass in the open field.", a: "grassy field", options: ["barn", "house", "grassy field", "forest"], en: "A pasture is land covered with grass suitable for grazing animals.", am: "የግጦሽ መስክ (ፓስቸር) እንስሳት ሳር የሚግጡበት ሜዳ ነው።" },
+            { q: "<span class='vocabulary-word'>Livestock</span> includes animals like cows, sheep, and goats kept on a farm.", a: "farm animals", options: ["wild animals", "pets", "farm animals", "fish"], en: "Livestock are farm animals regarded as an asset.", am: "የቤት እንስሳት (ሊቭስቶክ) ለጥቅም በግብርና የሚረቡ እንስሳት ናቸው።" },
+            { q: "<span class='vocabulary-word'>Cattle</span> is a general term for cows and bulls raised for beef or milk.", a: "cows/bulls", options: ["chickens", "birds", "cows/bulls", "horses"], en: "Cattle are large ruminant animals with horns and cloven hoofs, such as cows.", am: "ከብቶች (ካትል) ለስጋና ለወተት የሚረቡ ላሞችና በሬዎች ናቸው።" },
+
+            // Unit 6
+            { q: "<span class='vocabulary-word'>Afforestation</span> is the process of planting trees in an area that had no forest.", a: "creating a new forest", options: ["cutting trees", "creating a new forest", "building houses", "mining"], en: "Afforestation is the establishment of a forest or stand of trees in an area where there was no previous tree cover.", am: "ደን ማልማት (አፎሬስቴሽን) ደን ባልነበረበት ቦታ ዛፎችን የመትከል ሂደት ነው።" },
+            { q: "If we cut too many trees, we will <span class='vocabulary-word'>deplete</span> our natural resources.", a: "use up/empty", options: ["increase", "use up/empty", "save", "find"], en: "To deplete means to use up the supply or resources of something.", am: "ማሟጠጥ (ዲፕሊት) ማለት ያለን ሀብት ተሟጦ እንዲያልቅ ማድረግ ነው።" },
+            { q: "The water comes from a natural <span class='vocabulary-word'>spring</span> in the ground.", a: "underground water source", options: ["river", "ocean", "underground water source", "rain"], en: "A spring is a natural flow of ground water.", am: "ምንጭ (ስፕሪንግ) ማለት ከመሬት ውስጥ የሚፈልቅ የተፈጥሮ ውሃ ነው።" },
+            { q: "A bright <span class='vocabulary-word'>beam</span> of sunlight came through the thick leaves.", a: "ray of light", options: ["shadow", "ray of light", "cloud", "rain"], en: "A beam is a ray or shaft of light.", am: "የብርሃን ጨረር (ቢም) ከፀሐይ የሚወጣ ቀጭን የብርሃን መስመር ነው።" },
+            { q: "<span class='vocabulary-word'>Pollution</span> can harm the environment and make people sick.", a: "damage", options: ["help", "damage", "clean", "fix"], en: "Pollution is the presence or introduction into the environment of a substance which has harmful effects.", am: "ብክለት (ፖሉሽን) በአካባቢ ወይም በሰው ላይ ጉዳት የሚያመጣ ቆሻሻ ነው።" },
+            { q: "<span class='vocabulary-word'>Reforestation</span> helps restore forests that were previously cut down.", a: "replanting trees", options: ["burning", "replanting trees", "building", "farming"], en: "Reforestation is the process of replanting an area with trees.", am: "መልሶ ማልማት (ሪፎሬስቴሽን) የተቆረጡ ዛፎችን መልሶ የመትከል ተግባር ነው።" },
+            { q: "It is <span class='vocabulary-word'>illegal</span> to cut trees in the national park without a permit.", a: "against the law", options: ["allowed", "against the law", "good", "easy"], en: "Illegal means contrary to or forbidden by law.", am: "ህገ-ወጥ (ኢሊጋል) ማለት በህግ የተከለከለ ተግባር ነው።" },
+            { q: "It is <span class='vocabulary-word'>unlikely</span> to rain today because the sky is perfectly clear.", a: "not probable", options: ["sure", "probable", "not probable", "certain"], en: "Unlikely means not probable or not likely to happen.", am: "የማይመስል (አንላይክሊ) ማለት የመከሰት እድሉ ዝቅተኛ የሆነ ነው።" },
+            { q: "Her answer was <span class='vocabulary-word'>incorrect</span>, so she had to try the math problem again.", a: "wrong", options: ["right", "wrong", "fast", "slow"], en: "Incorrect means not in accordance with fact or truth.", am: "ትክክል ያልሆነ (ኢንኮሬክት) ማለት ስህተት የሆነ ማለት ነው።" },
+            { q: "Eating too much sugar and not exercising can make someone <span class='vocabulary-word'>overweight</span>.", a: "too heavy", options: ["thin", "tall", "too heavy", "short"], en: "Overweight means weighing more than the normal or desired weight.", am: "ከመጠን በላይ ውፍረት ማለት ከጤናማ ክብደት በላይ መሆን ነው።" },
+
+            // Unit 7
+            { q: "Many students like to <span class='vocabulary-word'>take part</span> in school clubs and activities.", a: "participate/join", options: ["watch", "participate/join", "ignore", "leave"], en: "To take part means to join in or be involved in an activity.", am: "መሳተፍ (ቴክ ፓርት) ማለት በአንድ ተግባር ላይ አብሮ መስራት ነው።" },
+            { q: "Every person has a <span class='vocabulary-word'>unique</span> fingerprint that is different from everyone else's.", a: "one of a kind", options: ["common", "one of a kind", "boring", "same"], en: "Unique means being the only one of its kind.", am: "ልዩ (ዩኒክ) ማለት አንድ ብቻ የሆነና ከሌሎች ጋር የማይመሳሰል ነው።" },
+            { q: "Pizza is my <span class='vocabulary-word'>favourite</span> food because I like it more than anything else.", a: "most liked", options: ["hated", "most liked", "expensive", "cheap"], en: "Favourite means preferred above all others of the same kind.", am: "ተወዳጅ (ፌቨሬት) ማለት ከምንም ነገር በላይ የምንወደው ነው።" },
+            { q: "We had to <span class='vocabulary-word'>postpone</span> the meeting until next week because the director was sick.", a: "delay/put off", options: ["start", "cancel", "delay/put off", "finish"], en: "To postpone means to cause or arrange for an event to take place at a time later than that first scheduled.", am: "ማስተላለፍ (ፖስትፖን) ማለት አንድን ፕሮግራም ለሌላ ጊዜ መቆየት ማለት ነው።" },
+            { q: "<span class='vocabulary-word'>Eventually</span>, after many hours of walking, we reached the top of the hill.", a: "in the end/finally", options: ["never", "immediately", "in the end/finally", "quickly"], en: "Eventually means in the end, especially after a long delay or series of problems.", am: "በመጨረሻም (ኢቬንቿሊ) ከረዥም ጊዜ ወይም ጥረት በኋላ የሚሆን ነገር ነው።" },
+            { q: "The local <span class='vocabulary-word'>charity</span> collects money to help poor families in the village.", a: "help organization", options: ["bank", "help organization", "shop", "school"], en: "A charity is an organization set up to provide help and raise money for those in need.", am: "የበጎ አድራጎት ድርጅት (ቻሪቲ) እርዳታ የሚሰጥ ተቋም ነው።" },
+            { q: "I want to <span class='vocabulary-word'>volunteer</span> my time to help clean the park for free.", a: "work without pay", options: ["work for pay", "work without pay", "sleep", "play"], en: "A volunteer is a person who freely offers to take part in an enterprise or undertake a task.", am: "በፈቃደኝነት መስራት (ቮለንቲየር) ያለ ክፍያ አገልግሎት መስጠት ነው።" },
+            { q: "She made a large <span class='vocabulary-word'>donation</span> of clothes to the orphanage.", a: "gift/contribution", options: ["sale", "gift/contribution", "loan", "theft"], en: "A donation is something that is given to a charity, especially a sum of money.", am: "ልገሳ (ዶኔሽን) ማለት በነፃ የሚሰጥ ስጦታ ወይም ድጋፍ ነው።" },
+            { q: "My family gives me <span class='vocabulary-word'>support</span> when I am having a difficult time.", a: "help/encouragement", options: ["trouble", "help/encouragement", "money", "work"], en: "Support means to give assistance to or enable to function.", am: "ድጋፍ (ሰፖርት) ለአንድ ሰው እርዳታ ወይም ማበረታቻ መስጠት ነው።" },
+            { q: "Showing <span class='vocabulary-word'>kindness</span> to others makes the world a better place.", a: "being nice", options: ["anger", "being nice", "sadness", "fear"], en: "Kindness is the quality of being friendly, generous, and considerate.", am: "ደግነት (ካይንድነስ) ለሌሎች መልካም መሆንና ማሰብ ነው።" },
+
+            // Unit 8
+            { q: "Personal <span class='vocabulary-word'>hygiene</span> means keeping your body clean to stay healthy.", a: "body cleanliness", options: ["dirty habits", "body cleanliness", "exercise", "cooking"], en: "Hygiene is practices conducive to maintaining health and preventing disease.", am: "የግል ንፅህና (ሀይጂን) ጤናን ለመጠበቅ ሰውነትን ንፁህ የማድረግ ልማድ ነው።" },
+            { q: "Proper <span class='vocabulary-word'>sanitation</span> involves the safe disposal of waste and sewage.", a: "cleanliness system", options: ["pollution", "cleanliness system", "mess", "sickness"], en: "Sanitation is the process of keeping places clean and healthy, especially by providing a sewage system.", am: "ሳኒቴሽን ቆሻሻን በአግባቡ የማስወገድና አካባቢን ንፁህ የመጠበቅ ዘዴ ነው።" },
+            { q: "Daily <span class='vocabulary-word'>grooming</span>, like combing hair, helps you look neat and tidy.", a: "caring for appearance", options: ["sleeping", "caring for appearance", "eating", "running"], en: "Grooming is the practice of brushing and cleaning the hair or skin.", am: "ራስን መኳኳል (ግሩሚንግ) የገፅታን የመንከባከብ ተግባር ነው።" },
+            { q: "Washing hands prevents an <span class='vocabulary-word'>infection</span> that can make you very ill.", a: "disease/sickness", options: ["health", "disease/sickness", "medicine", "cure"], en: "An infection is the invasion of the body by disease-causing organisms.", am: "ኢንፌክሽን በበሽታ አምጪ ተህዋሲያን የሚመጣ ህመም ነው።" },
+            { q: "The <span class='vocabulary-word'>prevention</span> of disease is easier than curing it after you get sick.", a: "stopping before it happens", options: ["starting", "stopping before it happens", "ignoring", "helping"], en: "Prevention is the action of stopping something from happening or arising.", am: "መከላከል (ፕሪቬንሽን) አንድ ነገር ሳይከሰት አስቀድሞ መግታት ነው።" },
+            { q: "<span class='vocabulary-word'>Germs</span> are tiny living things that can cause illness if they enter your body.", a: "microbes/bacteria", options: ["vitamins", "microbes/bacteria", "food", "water"], en: "Germs are microorganisms that cause disease.", am: "ጀርሞች በሽታን የሚያመጡ በጣም ጥቃቅን ህይወት ያላቸው ነገሮች ናቸው።" },
+            { q: "<span class='vocabulary-word'>Cleanliness</span> is next to godliness; it is important to be pure and tidy.", a: "state of being clean", options: ["dirtiness", "state of being clean", "speed", "strength"], en: "Cleanliness is the state or quality of being clean.", am: "ንፅህና ማለት ንፁህ የመሆን ወይም የመጠበቅ ሁኔታ ነው።" },
+            { q: "Do not use <span class='vocabulary-word'>harsh</span> soap on your face because it can dry out your skin.", a: "rough/strong", options: ["soft", "gentle", "rough/strong", "sweet"], en: "Harsh means unpleasantly rough or strong in effect.", am: "ሻካራ (ሃርሽ) ሳሙና ቆዳን ሊጎዳ የሚችል ጠንካራ ሳሙና ነው።" },
+            { q: "<span class='vocabulary-word'>Bacteria</span> can be washed away with soap and warm water.", a: "tiny organisms", options: ["insects", "tiny organisms", "dust", "air"], en: "Bacteria are unicellular microorganisms which have cell walls but lack organelles and an organized nucleus.", am: "ባክቴሪያዎች በሽታ ሊያመጡ የሚችሉ ረቂቅ ህይወት ያላቸው ነገሮች ናቸው።" },
+            { q: "Eating too many sweets can lead to tooth <span class='vocabulary-word'>decay</span> and cavities.", a: "rotting of teeth", options: ["white teeth", "rotting of teeth", "strong gums", "fast growth"], en: "Decay is the process of rotting or decomposition.", am: "መበስበስ (ዲኬይ) በጥርስ ላይ የሚደርስ ጉዳትና መበላሸት ነው።" },
+
+            // Unit 9
+            { q: "Gender <span class='vocabulary-word'>stereotypes</span> are unfair ideas that boys or girls can only do certain jobs.", a: "fixed unfair ideas", options: ["facts", "fixed unfair ideas", "truths", "laws"], en: "A stereotype is a widely held but fixed and oversimplified image or idea of a particular type of person or thing.", am: "የፆታ አመለካከት (ስቴሪዮታይፕ) ስለ ወንዶች ወይም ሴቶች ያለ የተሳሳተ አመለካከት ነው።" },
+            { q: "In a home, shared <span class='vocabulary-word'>responsibilities</span> mean both parents help with the chores.", a: "divided duties", options: ["one person's job", "divided duties", "no work", "easy tasks"], en: "Responsibilities are things that you are required to do as part of a job, role, or legal obligation.", am: "ሀላፊነት (ሬስፖንሲቢሊቲ) ስራዎችን በጋራ የመስራት ግዴታ ነው።" },
+            { q: "The gender <span class='vocabulary-word'>gap</span> in education is closing as more girls go to school.", a: "difference/inequality", options: ["bridge", "difference/inequality", "similarity", "wall"], en: "A gap is a break or hole in an object or between two objects; a difference.", am: "ልዩነት (ጋፕ) በወንዶችና በሴቶች መካከል ያለ የእድል አለመመጣጠን ነው።" },
+            { q: "<span class='vocabulary-word'>Equality</span> means that everyone has the same rights and opportunities.", a: "sameness in rights", options: ["unfairness", "sameness in rights", "difference", "power"], en: "Equality is the state of being equal, especially in status, rights, and opportunities.", am: "እኩልነት (ኢኳሊቲ) ለሁሉም እኩል መብትና እድል መስጠት ነው።" },
+            { q: "Humans are divided into two <span class='vocabulary-word'>sexes</span>: male and female.", a: "biological groups", options: ["ages", "biological groups", "heights", "colors"], en: "Sex is the biological distinction between females and males.", am: "ፆታ (ሴክስ) በባዮሎጂካል ሁኔታ በወንድና በሴት መካከል ያለ ልዩነት ነው።" },
+            { q: "She was <span class='vocabulary-word'>discouraged</span> from playing soccer, but she did it anyway.", a: "persuaded not to", options: ["helped", "persuaded not to", "cheered", "paid"], en: "To discourage means to cause someone to lose confidence or enthusiasm.", am: "ተስፋ ማስቆረጥ (ዲስካሬጅድ) አንድ ሰው አንድን ነገር እንዳያደርግ ተፅእኖ ማድረግ ነው።" },
+            { q: "We must <span class='vocabulary-word'>treat</span> everyone with respect, no matter who they are.", a: "act toward/handle", options: ["ignore", "act toward/handle", "hit", "forget"], en: "To treat means to behave toward or deal with someone in a certain way.", am: "መያዝ ወይም መስተናገድ ለአንድ ሰው የሚሰጥ አቀባበል ወይም ባህሪ ነው።" },
+            { q: "If you work hard, you can earn a good <span class='vocabulary-word'>salary</span> to support your family.", a: "get money for work", options: ["lose", "get money for work", "give", "spend"], en: "A salary is a fixed regular payment, typically paid on a monthly basis.", am: "ደመወዝ (ሳላሪ) ለተሰራ ስራ በየወሩ የሚከፈል ክፍያ ነው።" },
+            { q: "<span class='vocabulary-word'>Discrimination</span> against people based on their gender is against the law.", a: "unfair treatment", options: ["kindness", "unfair treatment", "help", "love"], en: "Discrimination is the unjust or prejudicial treatment of different categories of people, especially on the grounds of race, age, or sex.", am: "አድልዎ (ዲስክሪሚኔሽን) ሰዎችን ያለአግባብ መለየት ወይም መበደል ነው።" },
+            { q: "Learning new skills gives you the <span class='vocabulary-word'>confidence</span> to succeed.", a: "belief in oneself", options: ["fear", "belief in oneself", "sadness", "doubt"], en: "Confidence is the feeling or belief that one can have faith in or rely on someone or something.", am: "በራስ መተማመን (ኮንፊደንስ) በራስ አቅም ላይ የሚኖር እምነት ነው።" },
+
+            // Unit 10
+            { q: "A <span class='vocabulary-word'>PC</span>, or personal computer, is a common tool used in many homes.", a: "desktop/laptop", options: ["phone", "desktop/laptop", "radio", "television"], en: "PC stands for personal computer, a multi-purpose computer whose size, capabilities, and price make it feasible for individual use.", am: "ፒሲ (PC) ለግል ጥቅም የሚውል ኮምፒውተር ነው።" },
+            { q: "The <span class='vocabulary-word'>evolution</span> of computers shows how they changed from huge to small.", a: "gradual development", options: ["sudden stop", "gradual development", "mistake", "end"], en: "Evolution is the gradual development of something.", am: "ዝግመተ ለውጥ (ኢቮሉሽን) የአንድ ነገር በሂደት ማደግና መለወጥ ነው።" },
+            { q: "The cost of technology has <span class='vocabulary-word'>reduced</span>, making it cheaper for everyone.", a: "gone down", options: ["gone up", "stayed same", "gone down", "grown"], en: "Reduced means made smaller or less in amount or degree.", am: "መቀነስ (ሬዲዩስድ) የአንድ ነገር ዋጋ እንዲያንስ ማድረግ ነው።" },
+            { q: "The <span class='vocabulary-word'>quest</span> for faster internet continues as people want better connections.", a: "search/pursuit", options: ["end", "search/pursuit", "fear", "sleep"], en: "A quest is a long or arduous search for something.", am: "ፍለጋ (ኩዌስት) አንድን ነገር ለማግኘት የሚደረግ ትልቅ ጥረት ነው።" },
+            { q: "The invention of the microchip was <span class='vocabulary-word'>revolutionary</span> and changed everything.", a: "completely new/changing", options: ["boring", "old", "completely new/changing", "slow"], en: "Revolutionary means involving or causing a complete or dramatic change.", am: "ለውጥ አምጪ (ሬቮሉሽነሪ) ትልቅ ለውጥ የሚያመጣ አዲስ ግኝት ነው።" },
+            { q: "This is a <span class='vocabulary-word'>temporary</span> fix; we will need a permanent one later.", a: "for a short time", options: ["for a short time", "forever", "broken", "long"], en: "Temporary means lasting for only a limited period of time; not permanent.", am: "ጊዜያዊ (ቴምፖራሪ) ለጥቂት ጊዜ ብቻ የሚቆይ ነው።" },
+            { q: "He has a <span class='vocabulary-word'>permanent</span> job, so he doesn't have to worry about finding work.", a: "lasting forever", options: ["short", "lasting forever", "easy", "hard"], en: "Permanent means intended to last or remain unchanged indefinitely.", am: "ቋሚ (ፐርማነንት) ለረዥም ጊዜ ወይም ለዘላለም የሚቆይ ነው።" },
+            { q: "You can <span class='vocabulary-word'>alter</span> the settings on your computer to change the language.", a: "change", options: ["keep", "change", "break", "hide"], en: "To alter means to change in character or composition, typically in a comparatively small but significant way.", am: "መቀየር (አልተር) የአንድን ነገር ሁኔታ መለወጥ ነው።" },
+            { q: "The images are <span class='vocabulary-word'>displayed</span> on the monitor for you to see.", a: "shown", options: ["hidden", "shown", "deleted", "heard"], en: "To display means to show (data or an image) on a computer screen.", am: "ማሳየት (ዲስፕሌይድ) ምስልን ማሳያ ላይ ማውጣት ነው።" },
+            { q: "You need to <span class='vocabulary-word'>install</span> new software, like a game or a browser, on your PC.", a: "computer programs", options: ["plastic case", "computer programs", "wires", "keyboard"], en: "Software is a set of instructions, data or programs used to operate computers and execute specific tasks.", am: "ሶፍትዌር የኮምፒውተር ፕሮግራሞች ስብስብ ነው።" }
+        ];
+
+        let quiz = [...rawQuizData];
+        let currentIdx = 0;
+        let score = 0;
+        let student = { name: '', id: '' };
+        let userAnswers = new Array(quiz.length).fill(null);
+
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const idInput = document.getElementById('student-id').value.trim();
+
+            if (!nameInput || !idInput) {
+                alert("Please provide both Name and ID to start.");
+                return;
+            }
+
+            student.name = nameInput;
+            student.id = idInput;
+
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const data = quiz[currentIdx];
+            document.getElementById('question-text').innerHTML = data.q;
+            document.getElementById('progress-tag').innerText = `Question ${currentIdx + 1}/${quiz.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / quiz.length) * 100}%`;
+            document.getElementById('score-val').innerText = score;
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            data.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left px-6 py-4 rounded-2xl border-2 border-gray-100 font-semibold transition-all flex items-center justify-between";
+                btn.innerHTML = `<span>${opt}</span>`;
+                
+                if (userAnswers[currentIdx] !== null) {
+                    btn.disabled = true;
+                    if (opt === data.a) {
+                        btn.classList.add('bg-green-50', 'border-green-500', 'text-green-700');
+                        btn.innerHTML += '<i class="fas fa-check-circle"></i>';
+                    } else if (opt === userAnswers[currentIdx]) {
+                        btn.classList.add('bg-red-50', 'border-red-500', 'text-red-700');
+                        btn.innerHTML += '<i class="fas fa-times-circle"></i>';
+                    } else {
+                        btn.classList.add('opacity-50');
+                    }
+                } else {
+                    btn.className += " hover:border-indigo-500 hover:bg-indigo-50 text-gray-700";
+                    btn.onclick = () => selectOption(opt);
+                }
+                grid.appendChild(btn);
+            });
+
+            // Handle Back Button
+            document.getElementById('prev-btn').disabled = (currentIdx === 0);
+
+            // Handle Explanation
+            const expl = document.getElementById('explanation-box');
+            if (userAnswers[currentIdx] !== null) {
+                expl.classList.remove('hidden');
+                const isCorrect = userAnswers[currentIdx] === data.a;
+                expl.className = isCorrect ? "p-6 rounded-2xl border-2 border-green-100 bg-green-50" : "p-6 rounded-2xl border-2 border-red-100 bg-red-50";
+                document.getElementById('expl-icon').innerHTML = isCorrect ? '<i class="fas fa-check-circle text-green-500 text-2xl"></i>' : '<i class="fas fa-info-circle text-red-500 text-2xl"></i>';
+                document.getElementById('expl-title').innerText = isCorrect ? "Excellent! / በጣም ጥሩ!" : "Incorrect Answer / ስህተት ነው!";
+                document.getElementById('expl-title').className = isCorrect ? "font-bold text-lg mb-2 text-green-700" : "font-bold text-lg mb-2 text-red-700";
+                document.getElementById('expl-en').innerText = data.en;
+                document.getElementById('expl-am').innerText = data.am;
+            } else {
+                expl.classList.add('hidden');
+            }
+
+            // Next vs Submit
+            if (currentIdx === quiz.length - 1) {
+                document.getElementById('next-btn').classList.add('hidden');
+                document.getElementById('submit-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('next-btn').classList.remove('hidden');
+                document.getElementById('submit-btn').classList.add('hidden');
+            }
+        }
+
+        function selectOption(opt) {
+            userAnswers[currentIdx] = opt;
+            if (opt === quiz[currentIdx].a) {
+                score++;
+            }
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentIdx < quiz.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            
+            const perc = Math.round((score / quiz.length) * 100);
+            document.getElementById('res-student-info').innerText = `${student.name} | ID: ${student.id}`;
+            document.getElementById('final-score-val').innerText = `${score}/${quiz.length}`;
+            document.getElementById('percentage-val').innerText = `${perc}%`;
+
+            // Save to Local History
+            const history = JSON.parse(localStorage.getItem('quiz_history') || '[]');
+            history.push({
+                name: student.name,
+                id: student.id,
+                score: `${score}/${quiz.length}`,
+                date: new Date().toLocaleString()
+            });
+            localStorage.setItem('quiz_history', JSON.stringify(history));
+        }
+
+        function toggleTeacherView() {
+            const view = document.getElementById('teacher-view');
+            view.classList.toggle('hidden');
+            const history = JSON.parse(localStorage.getItem('quiz_history') || '[]');
+            const tbody = document.getElementById('history-rows');
+            tbody.innerHTML = history.reverse().map(h => `
+                <tr>
+                    <td class="py-4 px-6 text-sm font-bold text-gray-800">${h.name}</td>
+                    <td class="py-4 px-6 text-sm text-gray-500">${h.id}</td>
+                    <td class="py-4 px-6 text-center text-sm font-black text-indigo-600">${h.score}</td>
+                    <td class="py-4 px-6 text-right text-xs text-gray-400 font-medium">${h.date}</td>
+                </tr>
+            `).join('');
+        }
+
+        function sendEmail() {
+            const teacherEmail = "mesayferedegn2@gmail.com";
+            const subject = `Vocabulary Results: ${student.name} (${student.id})`;
+            const body = `Assessment Results:\n\nStudent: ${student.name}\nID: ${student.id}\nScore: ${score} / ${quiz.length}\nPercentage: ${Math.round((score/quiz.length)*100)}%\nDate: ${new Date().toLocaleString()}\n\nRegards.`;
+            
+            window.location.href = `mailto:${teacherEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+    </script>
+</body>
+</html>
